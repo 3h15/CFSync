@@ -10,6 +10,8 @@ defmodule CFSync.Asset do
     :space_id,
     :id,
     :locale,
+    :created_at,
+    :updated_at,
     :title,
     :description,
     # This is the content type of the file, not an equivalent to the content type of an entry
@@ -25,6 +27,8 @@ defmodule CFSync.Asset do
     :space_id,
     :id,
     :locale,
+    :created_at,
+    :updated_at,
     :title,
     :description,
     :content_type,
@@ -40,6 +44,8 @@ defmodule CFSync.Asset do
           space_id: binary(),
           id: binary(),
           locale: atom(),
+          created_at: DateTime.t(),
+          updated_at: DateTime.t(),
           title: binary(),
           description: binary(),
           content_type: binary(),
@@ -63,6 +69,8 @@ defmodule CFSync.Asset do
         %{
           "sys" => %{
             "id" => id,
+            "createdAt" => created_at,
+            "updatedAt" => updated_at,
             "type" => "Asset",
             "space" => %{
               "sys" => %{
@@ -82,6 +90,10 @@ defmodule CFSync.Asset do
       raise "No locale mapping for #{inspect(locale)}"
     end
 
+
+    {:ok, created_at, _} = DateTime.from_iso8601(created_at)
+    {:ok, updated_at, _} = DateTime.from_iso8601(updated_at)
+
     title = fields["title"][cf_locale] || ""
     description = fields["description"][cf_locale] || ""
     content_type = fields["file"][cf_locale]["contentType"] || ""
@@ -96,6 +108,8 @@ defmodule CFSync.Asset do
       space_id: space_id,
       id: id,
       locale: locale,
+      created_at: created_at,
+      updated_at: updated_at,
       title: title,
       description: description,
       content_type: content_type,

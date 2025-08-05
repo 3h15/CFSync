@@ -159,7 +159,9 @@ defmodule CFSync.StoreTest do
     item = fn
       Asset, id, type ->
         %{
-          "sys" => %{"id" => id, "type" => type, "space" => %{"sys" => %{"id" => "anyspace"}}},
+          "sys" => %{"id" => id,
+          "createdAt" => "2022-01-01T00:00:00Z",
+          "updatedAt" => "2022-01-01T00:00:00Z", "type" => type, "space" => %{"sys" => %{"id" => "anyspace"}}},
           "fields" => %{
             "title" => %{},
             "description" => %{},
@@ -356,7 +358,10 @@ defmodule CFSync.StoreTest do
     item = fn
       Asset, id, type ->
         %{
-          "sys" => %{"id" => id, "type" => type, "space" => %{"sys" => %{"id" => "anyspace"}}},
+          "sys" => %{"id" => id,
+          "createdAt" => "2022-01-01T00:00:00Z",
+          "updatedAt" => "2022-01-02T00:00:00Z",
+          "type" => type, "space" => %{"sys" => %{"id" => "anyspace"}}},
           "fields" => %{
             "title" => %{"en_US" => ""},
             "description" => %{"en_US" => ""},

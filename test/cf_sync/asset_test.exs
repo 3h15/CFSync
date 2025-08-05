@@ -9,6 +9,8 @@ defmodule CFSync.AssetTest do
     data = %{
       "sys" => %{
         "id" => "ABCDEF",
+        "createdAt" => "2022-01-01T00:00:00Z",
+        "updatedAt" => "2022-01-02T00:00:00Z",
         "type" => "Asset",
         "space" => %{
           "sys" => %{
@@ -43,6 +45,8 @@ defmodule CFSync.AssetTest do
              space_id: "GHIJKL",
              id: "ABCDEF",
              locale: :en,
+             created_at: ~U[2022-01-01 00:00:00Z],
+             updated_at: ~U[2022-01-02 00:00:00Z],
              title: "A cat!",
              description: "A picture of a cat",
              content_type: "image/jpeg",

@@ -263,6 +263,8 @@ defmodule CFSync.Store.TableTest do
       space_id: "a_space_id",
       content_type: "image/jpeg",
       locale: locale,
+      created_at: ~U[2022-01-01T00:00:00Z],
+      updated_at: ~U[2022-01-01T00:00:00Z],
       title: "An image",
       description: "A cat!!",
       file_name: "cat.jpg",
