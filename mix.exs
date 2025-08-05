@@ -43,7 +43,6 @@ defmodule CFSync.MixProject do
       {:excoveralls, "~> 0.14.4", only: :test},
       {:faker, "~> 0.17", only: :test},
       {:httpoison, "~> 2.1"},
-      {:inflex, "~> 2.1"},
       {:jason, "~> 1.4"},
       {:mox, "~> 1.0", only: :test},
       {:phoenix_html, "~> 4.0"},

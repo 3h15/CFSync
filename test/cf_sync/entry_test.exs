@@ -34,6 +34,8 @@ defmodule CFSync.EntryTest do
         "id" => "ABCDEF",
         "type" => "Entry",
         "revision" => 12,
+        "createdAt" => "2022-01-01T00:00:00Z",
+        "updatedAt" => "2022-01-02T00:00:00Z",
         "contentType" => %{
           "sys" => %{
             "id" => "content_type_id"
@@ -52,6 +54,8 @@ defmodule CFSync.EntryTest do
              store: ^store,
              id: "ABCDEF",
              revision: 12,
+             created_at: ~U[2022-01-01 00:00:00Z],
+             updated_at: ~U[2022-01-02 00:00:00Z],
              space_id: "GHIJKL",
              content_type: :content_type_key,
              locale: :en,
@@ -75,6 +79,8 @@ defmodule CFSync.EntryTest do
         "id" => "ABCDEF",
         "type" => "Entry",
         "revision" => 12,
+        "createdAt" => "2022-01-01T00:00:00Z",
+        "updatedAt" => "2022-01-01T00:00:00Z",
         "contentType" => %{
           "sys" => %{
             "id" => "unknown_content_type_id"
@@ -123,6 +129,8 @@ defmodule CFSync.EntryTest do
         "id" => "ABCDEF",
         "type" => "Entry",
         "revision" => 12,
+        "createdAt" => "2022-01-01T00:00:00Z",
+        "updatedAt" => "2022-01-01T00:00:00Z",
         "contentType" => %{
           "sys" => %{
             "id" => "content_type_id"
@@ -169,6 +177,8 @@ defmodule CFSync.EntryTest do
         "id" => "ABCDEF",
         "type" => "Entry",
         "revision" => 12,
+        "createdAt" => "2022-01-01T00:00:00Z",
+        "updatedAt" => "2022-01-01T00:00:00Z",
         "contentType" => %{
           "sys" => %{
             "id" => "content_type_id"

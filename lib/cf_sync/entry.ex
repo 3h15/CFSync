@@ -15,6 +15,8 @@ defmodule CFSync.Entry do
     :id,
     :locale,
     :revision,
+    :created_at,
+    :updated_at,
     :content_type,
     :fields
   ]
@@ -25,6 +27,8 @@ defmodule CFSync.Entry do
     :id,
     :locale,
     :revision,
+    :created_at,
+    :updated_at,
     :content_type,
     :fields
   ]
@@ -35,6 +39,8 @@ defmodule CFSync.Entry do
           id: binary(),
           locale: atom(),
           revision: integer(),
+          created_at: DateTime.t(),
+          updated_at: DateTime.t(),
           content_type: atom(),
           fields: Fields.t()
         }
@@ -55,6 +61,8 @@ defmodule CFSync.Entry do
             "id" => id,
             "type" => "Entry",
             "revision" => revision,
+            "createdAt" => created_at,
+            "updatedAt" => updated_at,
             "contentType" => %{
               "sys" => %{
                 "id" => content_type
@@ -73,6 +81,9 @@ defmodule CFSync.Entry do
         store,
         locale
       ) do
+        {:ok, created_at, _} = DateTime.from_iso8601(created_at)
+        {:ok, updated_at, _} = DateTime.from_iso8601(updated_at)
+
     case get_config_for_content_type(content_types, content_type) do
       {:ok,
        %{
@@ -83,6 +94,8 @@ defmodule CFSync.Entry do
           store: store,
           id: id,
           revision: revision,
+          created_at: created_at,
+          updated_at: updated_at,
           space_id: space_id,
           content_type: content_type,
           locale: locale,
@@ -100,6 +113,8 @@ defmodule CFSync.Entry do
           store: store,
           id: id,
           revision: revision,
+          created_at: created_at,
+          updated_at: updated_at,
           space_id: space_id,
           content_type: :unknown,
           locale: locale,

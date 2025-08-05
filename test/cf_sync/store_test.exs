@@ -186,6 +186,8 @@ defmodule CFSync.StoreTest do
             "id" => id,
             "type" => type,
             "revision" => 1,
+            "createdAt" => "2022-01-01T00:00:00Z",
+            "updatedAt" => "2022-01-01T00:00:00Z",
             "contentType" => %{"sys" => %{"id" => "page"}},
             "space" => %{"sys" => %{"id" => "anyspace"}}
           },
@@ -381,6 +383,8 @@ defmodule CFSync.StoreTest do
             "id" => id,
             "type" => type,
             "revision" => 1,
+            "createdAt" => "2022-01-01T00:00:00Z",
+            "updatedAt" => "2022-01-01T00:00:00Z",
             "contentType" => %{"sys" => %{"id" => "page"}},
             "space" => %{"sys" => %{"id" => "anyspace"}}
           },
