@@ -24,7 +24,9 @@ defmodule CFSync.HTTPClient.HTTPoison do
   end
 
   defp extract_response(%{status_code: 200, body: body}) do
-    {:ok, Jason.decode!(body)}
+    # Copy strings instead of referencing the body: otherwise every entry kept in the
+    # store retains the whole HTTP response it was decoded from.
+    {:ok, Jason.decode!(body, strings: :copy)}
   end
 
   defp extract_response(%{status_code: 401}) do
