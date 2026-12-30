@@ -216,6 +216,67 @@ defmodule CFSync.Store.TableTest do
     end
   end
 
+  describe "content type index" do
+    test "get_entries_for_content_type/3 follows updates, type changes and deletions" do
+      reference = create_table()
+      page = create_page_entry(locale: nil)
+      other_page = create_page_entry(locale: nil)
+      Table.put(reference, page)
+      Table.put(reference, other_page)
+
+      # Updating an entry does not duplicate it
+      updated = %Entry{page | revision: page.revision + 1}
+      Table.put(reference, updated)
+      pages = Table.get_entries_for_content_type(reference, :page, nil)
+      assert length(pages) == 2
+      assert updated in pages
+
+      # An entry that changes content type leaves its former type
+      moved = %Entry{updated | content_type: :simple_page}
+      Table.put(reference, moved)
+      assert Table.get_entries_for_content_type(reference, :page, nil) == [other_page]
+      assert Table.get_entries_for_content_type(reference, :simple_page, nil) == [moved]
+
+      # A deleted entry leaves the index
+      Table.delete_entry(reference, moved.id, nil)
+      Table.delete_entry(reference, other_page.id, nil)
+      assert Table.get_entries_for_content_type(reference, :page, nil) == []
+      assert Table.get_entries_for_content_type(reference, :simple_page, nil) == []
+
+      # Nothing is left behind in the table
+      assert :ets.info(reference, :size) == 0
+    end
+
+    test "deleting an unknown entry is harmless" do
+      reference = create_table()
+      assert Table.delete_entry(reference, "nope", nil)
+      assert :ets.info(reference, :size) == 0
+    end
+
+    test "entries come back sorted by id, as before" do
+      reference = create_table()
+      entries = for _ <- 1..50, do: create_page_entry(locale: nil)
+      for entry <- entries, do: Table.put(reference, entry)
+
+      ids = reference |> Table.get_entries_for_content_type(:page, nil) |> Enum.map(& &1.id)
+      assert ids == entries |> Enum.map(& &1.id) |> Enum.sort()
+    end
+
+    test "the index does not leak into the other reads" do
+      reference = create_table()
+      page = create_page_entry(locale: :fr)
+      asset = create_asset(locale: :fr)
+      Table.put(reference, page)
+      Table.put(reference, asset)
+
+      assert Table.get_entries(reference, :fr) == [page]
+      assert Table.get_assets(reference, :fr) == [asset]
+      assert Table.get_entries_for_content_type(reference, :page, :en) == []
+      # Assets have always been readable under the :asset content type
+      assert Table.get_entries_for_content_type(reference, :asset, :fr) == [asset]
+    end
+  end
+
   defp create_table() do
     Faker.Util.format("%A%4a%A%3a")
     |> String.to_atom()

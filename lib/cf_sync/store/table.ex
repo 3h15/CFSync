@@ -42,8 +42,21 @@ defmodule CFSync.Store.Table do
   end
 
   @spec put(:ets.tid(), CFSync.Asset.t() | CFSync.Entry.t()) :: true
-  def put(ref, %Entry{id: id, locale: locale} = entry),
-    do: put(ref, :entry, id, locale, entry.content_type, entry)
+  def put(ref, %Entry{id: id, locale: locale, content_type: content_type} = entry) do
+    key = {:entry, id, locale}
+
+    # Drop the index row of the previous content type, if the entry had another one.
+    case :ets.lookup(ref, key) do
+      [{_key, old_content_type, _entry}] when old_content_type != content_type ->
+        :ets.delete(ref, index_key(old_content_type, locale, id))
+
+      _ ->
+        :ok
+    end
+
+    # A list is inserted atomically: readers see the entry and its index row together.
+    :ets.insert(ref, [{key, content_type, entry}, {index_key(content_type, locale, id)}])
+  end
 
   def put(ref, %Asset{id: id, locale: locale} = asset),
     do: put(ref, :asset, id, locale, :asset, asset)
@@ -83,10 +96,17 @@ defmodule CFSync.Store.Table do
   end
 
   @spec get_entries_for_content_type(:ets.tid(), content_type :: atom, locale :: atom) :: list
-  def get_entries_for_content_type(ref, content_type, locale) do
-    records = :ets.match_object(ref, {{:_, :_, locale}, content_type, :_})
+  # Assets are stored under the :asset content type and have always been returned by
+  # this function. They are not indexed: read them by their key prefix.
+  def get_entries_for_content_type(ref, :asset, locale), do: get_assets(ref, locale)
 
-    for {_key, _content_type, entry} <- records do
+  def get_entries_for_content_type(ref, content_type, locale) do
+    # The key prefix is bound: on an ordered_set this is a range scan of the index rows
+    # of this content type and locale, not a scan of the whole table.
+    ids = :ets.select(ref, [{{index_key(content_type, locale, :"$1")}, [], [:"$1"]}])
+
+    for id <- ids,
+        {_key, ^content_type, entry} <- :ets.lookup(ref, {:entry, id, locale}) do
       entry
     end
   end
@@ -102,13 +122,28 @@ defmodule CFSync.Store.Table do
 
   @spec delete_entry(:ets.tid(), binary(), atom()) :: true
   def delete_entry(ref, entry_id, entry_locale) do
-    :ets.delete(ref, {:entry, entry_id, entry_locale})
+    key = {:entry, entry_id, entry_locale}
+
+    case :ets.lookup(ref, key) do
+      [{_key, content_type, _entry}] ->
+        :ets.delete(ref, index_key(content_type, entry_locale, entry_id))
+
+      _ ->
+        :ok
+    end
+
+    :ets.delete(ref, key)
   end
 
   @spec delete_asset(:ets.tid(), binary(), atom()) :: true
   def delete_asset(ref, asset_id, asset_locale) do
     :ets.delete(ref, {:asset, asset_id, asset_locale})
   end
+
+  # Secondary index, in the same table: one row per entry, keyed by content type first.
+  # These keys are 4-tuples in 1-tuple rows, so they sort after the {type, id, locale}
+  # keys and never match the patterns used to read entries and assets.
+  defp index_key(content_type, locale, id), do: {:entry_of_content_type, content_type, locale, id}
 
   defp put(ref, type, id, locale, content_type, record) do
     key = {type, id, locale}

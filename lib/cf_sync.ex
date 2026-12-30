@@ -210,7 +210,12 @@ defmodule CFSync do
   Returns a list containg all entries of specified `content_type` for a given
   `locale` from the CFSync store `store`.
 
-  See `get_entries/1` about performance and locale.
+  The store keeps an index of entries by content type: this function only reads the
+  entries of the requested content type, it does not scan the whole table. The entries
+  are still deep copied to the current process, so reading a large content type on
+  every request remains expensive.
+
+  See `get_entries/1` about locale.
   """
   @spec get_entries_for_content_type(store(), atom, atom) :: [Entry.t()]
   def get_entries_for_content_type(store, content_type, locale \\ nil)
