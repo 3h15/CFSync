@@ -101,14 +101,24 @@ defmodule CFSync.Store.Table do
   def get_entries_for_content_type(ref, :asset, locale), do: get_assets(ref, locale)
 
   def get_entries_for_content_type(ref, content_type, locale) do
-    # The key prefix is bound: on an ordered_set this is a range scan of the index rows
-    # of this content type and locale, not a scan of the whole table.
-    ids = :ets.select(ref, [{{index_key(content_type, locale, :"$1")}, [], [:"$1"]}])
-
-    for id <- ids,
+    for id <- get_entry_ids_for_content_type(ref, content_type, locale),
         {_key, ^content_type, entry} <- :ets.lookup(ref, {:entry, id, locale}) do
       entry
     end
+  end
+
+  @spec get_entry_ids_for_content_type(:ets.tid(), content_type :: atom, locale :: atom) ::
+          [binary]
+  # Assets are not indexed: read their ids from their keys, to stay consistent with
+  # get_entries_for_content_type/3.
+  def get_entry_ids_for_content_type(ref, :asset, locale) do
+    :ets.select(ref, [{{{:asset, :"$1", locale}, :_, :_}, [], [:"$1"]}])
+  end
+
+  def get_entry_ids_for_content_type(ref, content_type, locale) do
+    # The key prefix is bound: on an ordered_set this is a range scan of the index rows
+    # of this content type and locale, not a scan of the whole table.
+    :ets.select(ref, [{{index_key(content_type, locale, :"$1")}, [], [:"$1"]}])
   end
 
   @spec get_link_target(Link.t()) :: nil | Entry.t() | Asset.t()

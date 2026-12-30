@@ -164,6 +164,10 @@ defmodule CFSyncTest.Integration.CFSyncTest do
     assert %Entry{fields: %{name: "Capella"}} = get_entry(store, "FMeGnbv6ZnP6OqSwQSHMW")
     assert %Entry{fields: %{name: "Tarazed"}} = get_entry(store, "4fy2iBRIRPm20eaViIl0R6")
 
+    star_ids = get_entry_ids_for_content_type(store, :star)
+    assert star_ids == get_entries_for_content_type(store, :star) |> Enum.map(& &1.id)
+    assert "13klSU54KfXYbdHKetuEHV" in star_ids
+
     stars = get_entries_for_content_type(store, :star) |> Enum.sort_by(& &1.fields.name)
 
     assert [

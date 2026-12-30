@@ -223,6 +223,24 @@ defmodule CFSync do
       do: Store.Table.get_entries_for_content_type(store, content_type, locale)
 
   @doc """
+  Returns the ids of all entries of specified `content_type` for a given `locale`
+  from the CFSync store `store`, sorted by id.
+
+  Unlike `get_entries_for_content_type/3`, this function does not copy any entry to
+  the current process: it only reads the store's index. Prefer it when you need only
+  one or a few entries of a content type, then fetch them with `get_entry/3`.
+
+  Returns an empty list if the content type is unknown. With `:asset` as content type,
+  it returns the ids of the assets, as `get_entries_for_content_type/3` returns assets.
+
+  See `get_entries/1` about locale.
+  """
+  @spec get_entry_ids_for_content_type(store(), atom, atom) :: [binary]
+  def get_entry_ids_for_content_type(store, content_type, locale \\ nil)
+      when not is_atom(store) and is_atom(content_type),
+      do: Store.Table.get_entry_ids_for_content_type(store, content_type, locale)
+
+  @doc """
   Get the entry specified by `id` for the given locale from the CFSync store `store`.
 
   Returns `nil` if the entry is not found.

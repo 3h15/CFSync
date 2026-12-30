@@ -277,6 +277,66 @@ defmodule CFSync.Store.TableTest do
     end
   end
 
+  describe "get_entry_ids_for_content_type/3" do
+    test "returns the ids of the entries of the content type, in the same order" do
+      reference = create_table()
+      for _ <- 1..20, do: Table.put(reference, create_page_entry(locale: :fr))
+      Table.put(reference, %Entry{create_page_entry(locale: :fr) | content_type: :simple_page})
+
+      ids = Table.get_entry_ids_for_content_type(reference, :page, :fr)
+      entries = Table.get_entries_for_content_type(reference, :page, :fr)
+
+      assert length(ids) == 20
+      assert ids == Enum.map(entries, & &1.id)
+      assert ids == Enum.sort(ids)
+      assert Table.get_entry_ids_for_content_type(reference, :unknown, :fr) == []
+    end
+
+    test "follows updates, type changes and deletions" do
+      reference = create_table()
+      page = create_page_entry(locale: nil)
+      other_page = create_page_entry(locale: nil)
+      Table.put(reference, page)
+      Table.put(reference, other_page)
+
+      Table.put(reference, %Entry{page | revision: page.revision + 1})
+
+      assert Table.get_entry_ids_for_content_type(reference, :page, nil) ==
+               Enum.sort([page.id, other_page.id])
+
+      Table.put(reference, %Entry{page | content_type: :simple_page})
+      assert Table.get_entry_ids_for_content_type(reference, :page, nil) == [other_page.id]
+      assert Table.get_entry_ids_for_content_type(reference, :simple_page, nil) == [page.id]
+
+      Table.delete_entry(reference, page.id, nil)
+      Table.delete_entry(reference, other_page.id, nil)
+      assert Table.get_entry_ids_for_content_type(reference, :page, nil) == []
+      assert Table.get_entry_ids_for_content_type(reference, :simple_page, nil) == []
+    end
+
+    test "is isolated by locale" do
+      reference = create_table()
+      fr_page = create_page_entry(locale: :fr)
+      en_page = create_page_entry(locale: :en)
+      Table.put(reference, fr_page)
+      Table.put(reference, en_page)
+
+      assert Table.get_entry_ids_for_content_type(reference, :page, :fr) == [fr_page.id]
+      assert Table.get_entry_ids_for_content_type(reference, :page, :en) == [en_page.id]
+      assert Table.get_entry_ids_for_content_type(reference, :page, nil) == []
+    end
+
+    test "returns asset ids for the :asset content type" do
+      reference = create_table()
+      asset = create_asset(locale: :fr)
+      Table.put(reference, asset)
+      Table.put(reference, create_page_entry(locale: :fr))
+
+      assert Table.get_entry_ids_for_content_type(reference, :asset, :fr) == [asset.id]
+      assert Table.get_entry_ids_for_content_type(reference, :asset, :en) == []
+    end
+  end
+
   defp create_table() do
     Faker.Util.format("%A%4a%A%3a")
     |> String.to_atom()
